@@ -1,10 +1,3 @@
-/* ============================================================
-   App principal
-   - carga notes.json
-   - renderiza la flor del día
-   - construye calendario
-   - conecta botones de notificaciones
-   ============================================================ */
 
 let NOTES = [];
 let selected = 1;
@@ -179,15 +172,29 @@ async function initApp() {
   NOTES = await loadNotes();
 
   const I = Jardin.info();
-  selected = I.day;
+  selected = ((I.day - 1) % NOTES.length)+1;
 
   document.getElementById('eyebrow').textContent = 'jardín de ' + I.monthName;
   document.getElementById('cnt').textContent = I.total;
 
-  renderHero(I.day);
+  renderHero(selected);
   buildCal();
   setupNotifications();
   setupResize();
 }
 
-initApp();
+async function registerSW() {
+  if ('serviceWorker' in navigator) {
+      try {
+        await navigator.serviceWorker.register('./service-worker.js');
+        console.log('Service Worker registrado correctamente');
+      } catch (error) {
+        console.error('Error registrando Service Worker:', error);
+      }
+    }
+}
+
+window.addEventListener('load', () => {
+  initApp();
+  registerSW();
+});

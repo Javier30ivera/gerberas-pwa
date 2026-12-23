@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una Gerbera para Cada Día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#fdf6f0;
+  min-height:100vh;
+  font-family:'Jost',sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+}
+.bg-blobs{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.container{position:relative;z-index:1;width:100%;max-width:820px;padding:40px 24px 32px;text-align:center;}
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,6vw,3.4rem);
+  font-weight:300;color:#7b3a52;
+  letter-spacing:.06em;line-height:1.15;
+}
+.sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  color:#b07080;font-size:clamp(1rem,2.5vw,1.2rem);
+  margin-top:8px;font-weight:300;
+}
+.badge{
+  display:inline-block;background:#f3dce4;color:#8c3a50;
+  font-size:.78rem;letter-spacing:.12em;padding:6px 20px;
+  border-radius:30px;margin-top:16px;font-weight:300;
+}
+.garden-wrap{width:100%;margin:16px 0 0;}
+.footer-msg{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  color:#c49aaa;font-size:1.1rem;margin-top:8px;padding-bottom:32px;
+}
+</style>
+</head>
+<body>
+
+<svg class="bg-blobs" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <circle cx="150" cy="120" r="220" fill="#f7e8ee" opacity=".5"/>
+  <circle cx="1050" cy="100" r="170" fill="#fce4d6" opacity=".4"/>
+  <circle cx="600" cy="750" r="200" fill="#f5dde8" opacity=".35"/>
+  <circle cx="1100" cy="650" r="130" fill="#fde8d8" opacity=".3"/>
+  <circle cx="60" cy="650" r="150" fill="#f9e0ec" opacity=".38"/>
+</svg>
+
+<div class="container">
+  <h1>Una Gerbera para Cada Día</h1>
+  <div class="sub">Para mi niña, que hace florecer cada mañana</div>
+  <span class="badge" id="badge">cargando jardín...</span>
+  <div class="garden-wrap">
+    <svg id="garden" viewBox="0 0 800 340" style="width:100%;display:block;" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="footer-msg" id="footer">Te amo ❤️</div>
+</div>
+
+<script>
+const day = new Date().getDate();
+const total = Math.min(day, 31);
+document.getElementById('badge').textContent =
+  total===1 ? '1 gerbera ha florecido hoy' : total+' gerberas han florecido este mes';
+
+const d = new Date();
+document.getElementById('footer').textContent =
+  'Te amo ❤️  ·  '+d.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+
+const palettes=[
+  {p1:'#e8a0b0',p2:'#f5c8d5',p3:'#f9e0e8',ctr:'#8b2040',stm:'#7a9e7e'},
+  {p1:'#f0a070',p2:'#f8c89a',p3:'#fde8d0',ctr:'#7a3010',stm:'#6a9070'},
+  {p1:'#c070b0',p2:'#e0a8d8',p3:'#f0d4ec',ctr:'#602060',stm:'#7080a0'},
+  {p1:'#e8c040',p2:'#f5dc80',p3:'#fdf0c0',ctr:'#806000',stm:'#708060'},
+  {p1:'#80b8e0',p2:'#b0d4f0',p3:'#d8ecf8',ctr:'#204060',stm:'#609070'},
+  {p1:'#e07080',p2:'#f0a8b0',p3:'#f8d8dc',ctr:'#702030',stm:'#7a9060'},
+  {p1:'#90c890',p2:'#b8e0b8',p3:'#dcf0dc',ctr:'#204820',stm:'#4a8050'},
+];
+
+function gerberaPath(cx,cy,n,innerR,outerR){
+  let d='';
+  for(let i=0;i<n;i++){
+    const a0=(i/n)*Math.PI*2-Math.PI/2;
+    const a1=((i+.5)/n)*Math.PI*2-Math.PI/2;
+    const a2=((i+1)/n)*Math.PI*2-Math.PI/2;
+    const ix0=cx+Math.cos(a0)*innerR,iy0=cy+Math.sin(a0)*innerR;
+    const ox=cx+Math.cos(a1)*outerR,oy=cy+Math.sin(a1)*outerR;
+    const ix2=cx+Math.cos(a2)*innerR,iy2=cy+Math.sin(a2)*innerR;
+    if(i===0)d+=`M${ix0.toFixed(1)},${iy0.toFixed(1)}`;
+    d+=` Q${ox.toFixed(1)},${oy.toFixed(1)} ${ix2.toFixed(1)},${iy2.toFixed(1)}`;
+  }
+  return d+'Z';
+}
+
+function makePositions(n){
+  const positions=[];
+  const cols=Math.ceil(Math.sqrt(n*1.8));
+  const rows=Math.ceil(n/cols);
+  const padX=60,padY=40,w=800-padX*2,h=300-padY*2;
+  let idx=0;
+  for(let r=0;r<rows&&idx<n;r++){
+    const rowN=Math.min(cols,n-idx);
+    for(let c=0;c<rowN;c++){
+      const x=padX+((c+.5)/rowN)*w+(Math.random()*16-8);
+      const y=padY+((r+.5)/rows)*h+(Math.random()*12-6);
+      const s=.55+Math.random()*.35;
+      positions.push({x,y,s});
+      idx++;
+    }
+  }
+  return positions;
+}
+
+function drawFlower(svg,pos,pal,delay){
+  const {x,y,s}=pos;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.style.opacity='0';
+  g.style.transition=`opacity .7s ease ${delay}s`;
+  setTimeout(()=>{g.style.opacity='1';},50);
+
+  const bend=(Math.random()>.5?1:-1)*(8+Math.random()*10)*s;
+  const stemH=(70+Math.random()*30)*s;
+  const st=document.createElementNS('http://www.w3.org/2000/svg','path');
+  st.setAttribute('d',`M${x},${y+12*s} Q${x+bend},${y+stemH*.6} ${x+bend*.4},${y+stemH}`);
+  st.setAttribute('stroke',pal.stm);st.setAttribute('stroke-width',(2*s).toFixed(1));
+  st.setAttribute('fill','none');st.setAttribute('stroke-linecap','round');
+  g.appendChild(st);
+
+  const lx=x+bend*.5,ly=y+stemH*.5;
+  const lf=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  lf.setAttribute('cx',lx);lf.setAttribute('cy',ly);
+  lf.setAttribute('rx',12*s);lf.setAttribute('ry',5*s);
+  lf.setAttribute('fill',pal.stm);lf.setAttribute('opacity','.65');
+  lf.setAttribute('transform',`rotate(${bend>0?-38:38},${lx},${ly})`);
+  g.appendChild(lf);
+
+  const layers=[
+    {n:14,ir:17*s,or:34*s,fill:pal.p1,op:.88},
+    {n:10,ir:10*s,or:21*s,fill:pal.p2,op:.9},
+    {n:8, ir:5*s, or:13*s,fill:pal.p3,op:.85},
+  ];
+  layers.forEach(l=>{
+    const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+    el.setAttribute('d',gerberaPath(x,y,l.n,l.ir,l.or));
+    el.setAttribute('fill',l.fill);el.setAttribute('opacity',l.op);
+    g.appendChild(el);
+  });
+
+  const ctr=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ctr.setAttribute('cx',x);ctr.setAttribute('cy',y);ctr.setAttribute('r',6.5*s);ctr.setAttribute('fill',pal.ctr);
+  g.appendChild(ctr);
+
+  const sh=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  sh.setAttribute('cx',x-2.5*s);sh.setAttribute('cy',y-2.5*s);sh.setAttribute('r',2.5*s);
+  sh.setAttribute('fill','rgba(255,255,255,.28)');
+  g.appendChild(sh);
+
+  svg.appendChild(g);
+}
+
+const svg=document.getElementById('garden');
+const gnd=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+gnd.setAttribute('cx',400);gnd.setAttribute('cy',335);gnd.setAttribute('rx',420);gnd.setAttribute('ry',20);
+gnd.setAttribute('fill','#d4b8a8');gnd.setAttribute('opacity','.35');
+svg.appendChild(gnd);
+
+const positions=makePositions(total);
+positions.forEach((p,i)=>drawFlower(svg,p,palettes[i%palettes.length],i*.12));
+</script>
+</body>
+</html>

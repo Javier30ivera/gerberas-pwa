@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerberas 3D — Propuesta C</title>
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;font-family:'Raleway',sans-serif;
+  background:#1a0e24;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;color:#f0e8f8;
+}
+header{text-align:center;padding:52px 24px 20px;max-width:640px;position:relative;z-index:2;}
+h1{font-family:'Tenor Sans',serif;font-size:clamp(2rem,5.5vw,3.2rem);color:#f0e0f8;letter-spacing:.06em;line-height:1.2;}
+h1 em{color:#e890c8;font-style:normal;}
+.sub{color:#806890;font-size:.96rem;font-weight:200;margin-top:12px;line-height:1.85;}
+.badge{display:inline-block;background:rgba(232,144,200,.08);color:#e890c8;font-size:.72rem;letter-spacing:.14em;padding:5px 20px;border-radius:30px;margin-top:14px;border:0.5px solid rgba(232,144,200,.22);}
+#three-wrap{width:100%;max-width:960px;position:relative;}
+canvas{width:100%!important;display:block;border-radius:0;}
+.controls{text-align:center;font-size:.7rem;color:#604870;letter-spacing:.08em;padding:8px 0;}
+.notif-bar{text-align:center;padding:16px 24px 48px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;}
+.notif-btn{font-family:'Raleway',sans-serif;font-size:.74rem;font-weight:300;letter-spacing:.1em;color:#e890c8;background:rgba(232,144,200,.07);border:0.5px solid rgba(232,144,200,.25);border-radius:30px;padding:8px 22px;cursor:pointer;transition:background .2s;}
+.notif-btn:hover{background:rgba(232,144,200,.14);}
+.notif-btn:disabled{opacity:.5;cursor:default;}
+.time-lbl{font-size:.74rem;color:#705878;letter-spacing:.05em;}
+input[type=time]{font-family:'Raleway',sans-serif;font-size:.74rem;background:rgba(232,144,200,.06);border:0.5px solid rgba(232,144,200,.22);border-radius:20px;color:#c8a0d8;padding:6px 14px;outline:none;cursor:pointer;}
+.notif-status{width:100%;text-align:center;font-size:.7rem;color:#604870;letter-spacing:.05em;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);background:#200e2c;border:0.5px solid rgba(232,144,200,.3);border-radius:16px;padding:14px 26px;font-family:'Tenor Sans',serif;color:#f0c0e0;font-size:.95rem;transition:transform .5s cubic-bezier(.34,1.56,.64,1);z-index:100;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Una Gerbera para cada <em>día</em></h1>
+  <p class="sub">Para mi niña, que hace florecer cada mañana.<br>Cada día que entres, brotará una nueva gerbera solo para ti.</p>
+  <span class="badge" id="badge">cargando jardín...</span>
+</header>
+<div id="three-wrap"></div>
+<div class="controls">Arrastra para rotar · Scroll para zoom</div>
+<div class="notif-bar">
+  <span class="time-lbl">Notificar a las</span>
+  <input type="time" id="notif-time" value="08:00">
+  <button class="notif-btn" id="notif-btn">🌸 Activar recordatorio</button>
+  <div class="notif-status" id="notif-status"></div>
+</div>
+<div class="toast" id="toast">🌸 ¡Una nueva gerbera floreció hoy para ti!</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const today=new Date();
+const day=today.getDate();
+const total=Math.min(day,31);
+document.getElementById('badge').textContent=
+  total===1?'1 gerbera ha florecido hoy':total+' gerberas han florecido este mes';
+
+const PALS=[
+  {outer:0xf07888,mid:0xf8b0bc,inner:0xfdd8e0,center:0x8a1828,clight:0xf8c880,stem:0x4a8858},
+  {outer:0xf09040,mid:0xf8c878,inner:0xfde8c0,center:0x702800,clight:0xf8e060,stem:0x508060},
+  {outer:0xa860d8,mid:0xd098f0,inner:0xead0f8,center:0x500070,clight:0xd870c0,stem:0x506880},
+  {outer:0x58b8e8,mid:0x90d4f5,inner:0xc0eaf8,center:0x083050,clight:0x78d0e8,stem:0x407868},
+  {outer:0x68c868,mid:0x98e090,inner:0xc8f0c0,center:0x083808,clight:0xa8e840,stem:0x387848},
+  {outer:0xe84870,mid:0xf09098,inner:0xf8c8cc,center:0x680818,clight:0xf0a040,stem:0x487858},
+  {outer:0xe8c030,mid:0xf5dc80,inner:0xfdf0b8,center:0x704800,clight:0xf8ec80,stem:0x588050},
+];
+
+const wrap=document.getElementById('three-wrap');
+const W=wrap.clientWidth||960;
+const H=Math.min(520,W*.7);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(W,H);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x1a0e24,1);
+wrap.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x1a0e24,18,40);
+
+const camera=new THREE.PerspectiveCamera(52,W/H,.1,100);
+camera.position.set(0,5,16);camera.lookAt(0,0,0);
+
+const ambient=new THREE.AmbientLight(0xf0e0ff,.6);scene.add(ambient);
+const dir=new THREE.DirectionalLight(0xfff0f8,1.2);
+dir.position.set(5,10,8);dir.castShadow=true;
+dir.shadow.mapSize.set(1024,1024);scene.add(dir);
+const fill=new THREE.DirectionalLight(0xa0c8ff,.4);fill.position.set(-6,4,-4);scene.add(fill);
+
+const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(40,40),
+  new THREE.MeshLambertMaterial({color:0x0d1810})
+);
+ground.rotation.x=-Math.PI/2;ground.position.y=-2.5;ground.receiveShadow=true;scene.add(ground);
+
+for(let i=0;i<80;i++){
+  const sg=new THREE.Mesh(
+    new THREE.SphereGeometry(.015+Math.random()*.02,4,4),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.15+Math.random()*.25})
+  );
+  sg.position.set((Math.random()-0.5)*30,(Math.random()-.1)*10,(Math.random()-.5)*14);
+  scene.add(sg);
+}
+
+function makeGerbera(pal,px,pz,seed){
+  const rng=(()=>{let s=seed;return ()=>{s=(s*9301+49297)%233280;return s/233280;};})();
+  const group=new THREE.Group();
+
+  const stemH=1.8+rng()*.4;
+  const stemM=new THREE.MeshPhongMaterial({color:pal.stem,shininess:20});
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,stemH,8),stemM);
+  stem.position.y=stemH/2-2.5;stem.castShadow=true;group.add(stem);
+
+  const leafM=new THREE.MeshPhongMaterial({color:pal.stem,shininess:15,side:THREE.DoubleSide});
+  const leaf=new THREE.Mesh(new THREE.EllipsoidGeometry?new THREE.SphereGeometry(.35,.18,.1,8,8):new THREE.SphereGeometry(.01,4,4),leafM);
+  const leafShape=new THREE.Mesh(new THREE.CylinderGeometry(.01,.22,.38,6,1,false),leafM);
+  leafShape.rotation.z=(rng()>.5?1:-1)*.6;leafShape.rotation.x=.3;
+  leafShape.position.set((rng()>.5?.2:-.2),stemH*.35-2.5,.0);leafShape.castShadow=true;
+  group.add(leafShape);
+
+  const headY=stemH-2.5+.2;
+  const LAYERS=[
+    {n:14,ir:.55,or:1.0,col:pal.outer,tilt:.22,ph:0},
+    {n:10,ir:.32,or:.65,col:pal.mid,tilt:.14,ph:.15},
+    {n:8, ir:.16,or:.38,col:pal.inner,tilt:.07,ph:.1},
+  ];
+
+  LAYERS.forEach(({n,ir,or,col,tilt,ph})=>{
+    const mat=new THREE.MeshPhongMaterial({color:col,shininess:40,side:THREE.DoubleSide});
+    for(let i=0;i<n;i++){
+      const a=(i/n)*Math.PI*2+ph;
+      const midR=(ir+or)/2;
+      const petal=new THREE.Mesh(
+        new THREE.ConeGeometry((or-ir)*.22,(or-ir),6,1,true),mat
+      );
+      petal.rotation.x=Math.PI/2+tilt;
+      petal.rotation.z=a;
+      petal.position.set(Math.cos(a)*midR,headY+ph*.3,Math.sin(a)*midR);
+      petal.castShadow=true;group.add(petal);
+    }
+  });
+
+  const ctrGeo=new THREE.SphereGeometry(.22,16,12);
+  const ctrMat=new THREE.MeshPhongMaterial({color:pal.center,shininess:60,specular:0xffffff});
+  const ctr=new THREE.Mesh(ctrGeo,ctrMat);
+  ctr.position.y=headY;ctr.castShadow=true;group.add(ctr);
+  const clightM=new THREE.MeshPhongMaterial({color:pal.clight,shininess:80,transparent:true,opacity:.6});
+  const clight=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),clightM);
+  clight.position.set(-.07,headY+.08,.07);group.add(clight);
+
+  group.position.set(px,-0.2,pz);
+  group.rotation.y=rng()*Math.PI*2;
+  return group;
+}
+
+const cols=Math.ceil(Math.sqrt(total*1.5));
+const rows=Math.ceil(total/cols);
+const spacingX=2.6,spacingZ=2.4;
+const offsetX=-(cols-1)*spacingX/2,offsetZ=-(rows-1)*spacingZ/2;
+const flowers=[];
+for(let i=0;i<total;i++){
+  const c=i%cols,r=Math.floor(i/cols);
+  const px=offsetX+c*spacingX+(Math.random()*.4-.2);
+  const pz=offsetZ+r*spacingZ+(Math.random()*.3-.15);
+  const pal=PALS[i%PALS.length];
+  const g=makeGerbera(pal,px,pz,i*137+99);
+  g.scale.setScalar(0);scene.add(g);flowers.push({g,delay:i*.08});
+}
+
+let drag=false,lastX=0,lastY=0,rotY=0,rotX=.15;
+const el=renderer.domElement;
+el.addEventListener('mousedown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  rotY+=(e.clientX-lastX)*.008;rotX+=(e.clientY-lastY)*.005;
+  rotX=Math.max(-.1,Math.min(.6,rotX));
+  lastX=e.clientX;lastY=e.clientY;
+});
+el.addEventListener('touchstart',e=>{drag=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});
+window.addEventListener('touchend',()=>drag=false);
+window.addEventListener('touchmove',e=>{
+  if(!drag)return;
+  rotY+=(e.touches[0].clientX-lastX)*.01;rotX+=(e.touches[0].clientY-lastY)*.006;
+  rotX=Math.max(-.1,Math.min(.6,rotX));
+  lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+},{passive:true});
+el.addEventListener('wheel',e=>{camera.position.z=Math.max(6,Math.min(24,camera.position.z+e.deltaY*.02));},{passive:true});
+
+const startTime=performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const t=(now-startTime)/1000;
+  flowers.forEach(({g,delay})=>{
+    const prog=Math.max(0,Math.min(1,(t-delay)/.5));
+    const sc=prog<1?prog*prog*(3-2*prog):1;
+    g.scale.setScalar(sc);
+    g.position.y=Math.sin(t*.6+delay)*0.05;
+  });
+  camera.position.x=Math.sin(rotY)*camera.position.z*.8;
+  camera.position.z=Math.cos(rotY)*camera.position.z+0;
+  camera.position.y=5+rotX*8;
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+}
+animate(performance.now());
+
+window.addEventListener('resize',()=>{
+  const nw=wrap.clientWidth||960,nh=Math.min(520,nw*.7);
+  camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh);
+});
+
+const lastDay=localStorage.getItem('gerbera_last_day_c');
+const todayKey=today.toDateString();
+if(lastDay&&lastDay!==todayKey){setTimeout(()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4500);},1200);}
+localStorage.setItem('gerbera_last_day_c',todayKey);
+
+const btn=document.getElementById('notif-btn'),status=document.getElementById('notif-status'),ti=document.getElementById('notif-time');
+function scheduleNotification(ts){
+  if(!('Notification' in window)){status.textContent='Tu navegador no soporta notificaciones.';return;}
+  const [h,m]=ts.split(':').map(Number),now=new Date(),next=new Date();
+  next.setHours(h,m,0,0);if(next<=now)next.setDate(next.getDate()+1);
+  setTimeout(()=>{
+    if(Notification.permission==='granted')new Notification('🌸 Tu gerbera del día',{body:'Una nueva gerbera ha florecido para ti hoy. ¡Ven a verla!',icon:'https://em-content.zobj.net/source/apple/391/blossom_1f338.png'});
+    setInterval(()=>{if(Notification.permission==='granted')new Notification('🌸 Tu gerbera del día',{body:'Una nueva gerbera ha florecido para ti hoy. ¡Ven a verla!',icon:'https://em-content.zobj.net/source/apple/391/blossom_1f338.png'});},86400000);
+  },next-now);
+  status.textContent=`✓ Te avisaré cada día a las ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  localStorage.setItem('gerbera_notif_time',ts);btn.textContent='🌸 Recordatorio activado';btn.disabled=true;
+}
+btn.addEventListener('click',()=>{
+  if(!('Notification' in window)){status.textContent='Tu navegador no soporta notificaciones.';return;}
+  if(Notification.permission==='granted')scheduleNotification(ti.value);
+  else if(Notification.permission!=='denied')Notification.requestPermission().then(p=>{if(p==='granted')scheduleNotification(ti.value);else status.textContent='Permiso denegado.';});
+  else status.textContent='Notificaciones bloqueadas. Actívalas en ajustes del navegador.';
+});
+const sv=localStorage.getItem('gerbera_notif_time');if(sv){ti.value=sv;scheduleNotification(sv);}
+</script>
+</body>
+</html>

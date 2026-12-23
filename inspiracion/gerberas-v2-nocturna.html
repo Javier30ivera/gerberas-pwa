@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una Gerbera para Cada Día</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#0e0c10;min-height:100vh;
+  font-family:'Inter',sans-serif;color:#e8ddd5;
+  display:flex;flex-direction:column;align-items:center;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse at 15% 15%,#1a0d1e 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 85%,#0d1818 0%,transparent 55%);
+}
+.container{width:100%;max-width:880px;padding:56px 28px 48px;}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:52px;flex-wrap:wrap;gap:12px;}
+.brand{font-size:.65rem;letter-spacing:.28em;color:#5a4a5a;text-transform:uppercase;}
+.date-pill{font-size:.7rem;color:#7a6880;border:0.5px solid #2e202e;border-radius:30px;padding:5px 16px;letter-spacing:.05em;}
+.title-block{margin-bottom:48px;}
+h1{font-family:'Libre Baskerville',serif;font-size:clamp(2.4rem,7vw,4.4rem);font-weight:400;line-height:1.1;color:#f5ede8;letter-spacing:-.01em;}
+h1 .accent{color:#e87890;font-style:italic;}
+.tagline{color:#6a5a62;font-size:.98rem;font-weight:200;margin-top:16px;line-height:1.85;letter-spacing:.02em;}
+.counter{display:inline-flex;align-items:center;gap:12px;background:rgba(232,120,144,.07);border:0.5px solid rgba(232,120,144,.22);border-radius:10px;padding:9px 22px;margin-top:22px;}
+.counter-n{font-family:'Libre Baskerville',serif;font-size:1.5rem;color:#e87890;}
+.counter-lbl{font-size:.76rem;color:#907080;font-weight:300;}
+
+/* notificaciones */
+.notif-section{
+  margin-top:28px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.notif-btn{
+  font-family:'Inter',sans-serif;font-size:.74rem;font-weight:300;letter-spacing:.1em;
+  color:#e87890;background:rgba(232,120,144,.07);
+  border:0.5px solid rgba(232,120,144,.3);border-radius:30px;
+  padding:8px 20px;cursor:pointer;transition:background .2s;
+}
+.notif-btn:hover{background:rgba(232,120,144,.14);}
+.notif-btn:disabled{opacity:.5;cursor:default;}
+.time-wrap{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#7a6070;letter-spacing:.05em;}
+.time-wrap input[type=time]{
+  font-family:'Inter',sans-serif;font-size:.74rem;font-weight:300;
+  background:rgba(255,255,255,.04);border:0.5px solid rgba(232,120,144,.25);
+  border-radius:20px;color:#e8d0d8;padding:6px 14px;outline:none;cursor:pointer;
+}
+.notif-status{font-size:.7rem;color:#6a5060;letter-spacing:.05em;width:100%;}
+
+.garden-wrap{background:rgba(255,255,255,.015);border:0.5px solid rgba(255,255,255,.05);border-radius:20px;padding:32px 16px 24px;margin:36px 0;}
+.garden-label{font-size:.62rem;letter-spacing:.22em;color:#5a485a;text-transform:uppercase;margin-bottom:22px;}
+#garden{width:100%;display:block;}
+.love-note{font-family:'Libre Baskerville',serif;font-style:italic;font-size:1.05rem;color:#7a5a62;text-align:center;padding-bottom:52px;}
+.love-note span{color:#e87890;}
+
+/* toast */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:#1e1420;border:0.5px solid rgba(232,120,144,.35);border-radius:16px;
+  padding:14px 26px;font-family:'Libre Baskerville',serif;font-style:italic;
+  color:#f0b8c8;font-size:.95rem;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1);z-index:100;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div class="brand">jardín íntimo</div>
+    <div class="date-pill" id="date-pill">—</div>
+  </div>
+
+  <div class="title-block">
+    <h1>Una Gerbera<br>para cada <span class="accent">día</span></h1>
+    <p class="tagline">Para mi niña, que hace florecer cada mañana.<br>Cada día que entres, brotará una nueva gerbera solo para ti.</p>
+    <div class="counter">
+      <span class="counter-n" id="cnt-n">—</span>
+      <span class="counter-lbl">gerberas florecidas este mes</span>
+    </div>
+    <div class="notif-section">
+      <div class="time-wrap">
+        <span>Notificar a las</span>
+        <input type="time" id="notif-time" value="08:00">
+      </div>
+      <button class="notif-btn" id="notif-btn">🌸 Activar recordatorio diario</button>
+      <div class="notif-status" id="notif-status"></div>
+    </div>
+  </div>
+
+  <div class="garden-wrap">
+    <div class="garden-label">tu jardín nocturno</div>
+    <svg id="garden" viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <div class="love-note">Un día verás tu jardín completo. <span>Te amo ❤️</span></div>
+</div>
+
+<div class="toast" id="toast">🌸 ¡Una nueva gerbera floreció hoy para ti!</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const PALS=[
+  {p1:'#e87890',p2:'#f5aab8',p3:'#fad4dc',ctr:'#8a0830',stm:'#406050'},
+  {p1:'#e8a050',p2:'#f5c888',p3:'#fae8c0',ctr:'#6a3000',stm:'#507060'},
+  {p1:'#b878d8',p2:'#d8aaf0',p3:'#ecd4f8',ctr:'#500878',stm:'#506080'},
+  {p1:'#70c0d8',p2:'#a0d8ec',p3:'#d0eef8',ctr:'#083850',stm:'#407060'},
+  {p1:'#90d870',p2:'#b8eca0',p3:'#d8f8c8',ctr:'#104808',stm:'#407850'},
+  {p1:'#e85858',p2:'#f59898',p3:'#fac8c8',ctr:'#780808',stm:'#507050'},
+  {p1:'#f0d060',p2:'#f8e898',p3:'#fdf8c8',ctr:'#685000',stm:'#608050'},
+];
+
+function gpath(cx,cy,n,ir,or){
+  let d='';
+  for(let i=0;i<n;i++){
+    const a0=(i/n)*Math.PI*2-Math.PI/2,a1=((i+.5)/n)*Math.PI*2-Math.PI/2,a2=((i+1)/n)*Math.PI*2-Math.PI/2;
+    const ix0=cx+Math.cos(a0)*ir,iy0=cy+Math.sin(a0)*ir;
+    const ox=cx+Math.cos(a1)*or,oy=cy+Math.sin(a1)*or;
+    const ix2=cx+Math.cos(a2)*ir,iy2=cy+Math.sin(a2)*ir;
+    if(i===0)d+=`M${ix0.toFixed(1)},${iy0.toFixed(1)}`;
+    d+=` Q${ox.toFixed(1)},${oy.toFixed(1)} ${ix2.toFixed(1)},${iy2.toFixed(1)}`;
+  }
+  return d+'Z';
+}
+
+function makePos(n){
+  const arr=[],cols=Math.ceil(Math.sqrt(n*2)),rows=Math.ceil(n/cols);
+  let idx=0;
+  for(let r=0;r<rows&&idx<n;r++){
+    const rn=Math.min(cols,n-idx);
+    for(let c=0;c<rn;c++){
+      arr.push({
+        x:48+((c+.5)/rn)*704+(Math.random()*18-9),
+        y:48+((r+.5)/rows)*284+(Math.random()*14-7),
+        s:.50+Math.random()*.38
+      });idx++;
+    }
+  }
+  return arr;
+}
+
+const today=new Date();
+const day=today.getDate();
+const total=Math.min(day,31);
+
+document.getElementById('date-pill').textContent=
+  today.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('cnt-n').textContent=total;
+
+const svg=document.getElementById('garden');
+for(let i=0;i<40;i++){
+  const s=document.createElementNS(NS,'circle');
+  s.setAttribute('cx',Math.random()*800);s.setAttribute('cy',Math.random()*380);
+  s.setAttribute('r',.5+Math.random()*.9);
+  s.setAttribute('fill',`rgba(255,255,255,${(.1+Math.random()*.28).toFixed(2)})`);
+  svg.appendChild(s);
+}
+
+makePos(total).forEach(({x,y,s},i)=>{
+  const pal=PALS[i%PALS.length];
+  const g=document.createElementNS(NS,'g');
+  g.style.opacity='0';g.style.transition=`opacity .65s ease ${i*.1}s`;
+  setTimeout(()=>g.style.opacity='1',60);
+  const bend=(Math.random()>.5?1:-1)*(6+Math.random()*10)*s;
+  const sh=(30+Math.random()*28)*s;
+  const st=document.createElementNS(NS,'path');
+  st.setAttribute('d',`M${x},${y+10*s} Q${x+bend},${y+sh*.6} ${x+bend*.45},${y+sh}`);
+  st.setAttribute('stroke',pal.stm);st.setAttribute('stroke-width',(1.8*s).toFixed(1));
+  st.setAttribute('fill','none');st.setAttribute('stroke-linecap','round');
+  g.appendChild(st);
+  [[14*s,28*s,pal.p1,.82],[8*s,18*s,pal.p2,.88],[4*s,11*s,pal.p3,.8]].forEach(([ir,or,fill,op])=>{
+    const el=document.createElementNS(NS,'path');
+    el.setAttribute('d',gpath(x,y,13,ir,or));el.setAttribute('fill',fill);el.setAttribute('opacity',op);
+    g.appendChild(el);
+  });
+  const ct=document.createElementNS(NS,'circle');
+  ct.setAttribute('cx',x);ct.setAttribute('cy',y);ct.setAttribute('r',5.5*s);ct.setAttribute('fill',pal.ctr);
+  g.appendChild(ct);
+  const sh2=document.createElementNS(NS,'circle');
+  sh2.setAttribute('cx',x-2*s);sh2.setAttribute('cy',y-2*s);sh2.setAttribute('r',2*s);
+  sh2.setAttribute('fill','rgba(255,255,255,.2)');g.appendChild(sh2);
+  svg.appendChild(g);
+});
+
+/* toast nueva flor */
+const lastDay=localStorage.getItem('gerbera_last_day');
+const todayKey=today.toDateString();
+if(lastDay&&lastDay!==todayKey){
+  setTimeout(()=>{
+    const t=document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),4500);
+  },1200);
+}
+localStorage.setItem('gerbera_last_day',todayKey);
+
+/* notificaciones */
+const btn=document.getElementById('notif-btn');
+const status=document.getElementById('notif-status');
+const timeInput=document.getElementById('notif-time');
+
+function scheduleNotification(timeStr){
+  if(!('Notification' in window)){status.textContent='Tu navegador no soporta notificaciones.';return;}
+  const [h,m]=timeStr.split(':').map(Number);
+  const now=new Date(),next=new Date();
+  next.setHours(h,m,0,0);
+  if(next<=now)next.setDate(next.getDate()+1);
+  setTimeout(()=>{
+    if(Notification.permission==='granted'){
+      new Notification('🌸 Tu gerbera del día',{
+        body:'Una nueva gerbera ha florecido para ti hoy. ¡Ven a verla!',
+        icon:'https://em-content.zobj.net/source/apple/391/blossom_1f338.png'
+      });
+    }
+    setInterval(()=>{
+      if(Notification.permission==='granted'){
+        new Notification('🌸 Tu gerbera del día',{
+          body:'Una nueva gerbera ha florecido para ti hoy. ¡Ven a verla!',
+          icon:'https://em-content.zobj.net/source/apple/391/blossom_1f338.png'
+        });
+      }
+    },86400000);
+  },next-now);
+  const hh=String(h).padStart(2,'0'),mm=String(m).padStart(2,'0');
+  status.textContent=`✓ Te avisaré cada día a las ${hh}:${mm}`;
+  localStorage.setItem('gerbera_notif_time',timeStr);
+  btn.textContent='🌸 Recordatorio activado';btn.disabled=true;
+}
+
+btn.addEventListener('click',()=>{
+  if(!('Notification' in window)){status.textContent='Tu navegador no soporta notificaciones.';return;}
+  if(Notification.permission==='granted'){
+    scheduleNotification(timeInput.value);
+  } else if(Notification.permission!=='denied'){
+    Notification.requestPermission().then(p=>{
+      if(p==='granted')scheduleNotification(timeInput.value);
+      else status.textContent='Permiso denegado. Actívalo en ajustes del navegador.';
+    });
+  } else {
+    status.textContent='Notificaciones bloqueadas. Actívalas en ajustes del navegador.';
+  }
+});
+const saved=localStorage.getItem('gerbera_notif_time');
+if(saved){timeInput.value=saved;scheduleNotification(saved);}
+</script>
+</body>
+</html>

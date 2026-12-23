@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu jardín de gerberas · Propuesta 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5e7dd; --bg2:#efd9cc; --ink:#5b3a40; --ink-soft:#9a6f72;
+    --accent:#c33d63; --accent-soft:#e98aa3; --line:#e7cfc4;
+    --serif:'Cormorant Garamond',serif; --sans:'Jost',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{
+    font-family:var(--sans);color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 12% -8%, #fbe6d8 0%, transparent 55%),
+      radial-gradient(1000px 800px at 108% 4%, #f7dbe4 0%, transparent 52%),
+      radial-gradient(900px 900px at 50% 120%, #f1d7c8 0%, transparent 60%),
+      var(--bg);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    overflow-x:hidden;
+  }
+  /* ---------- header ---------- */
+  header{width:100%;max-width:980px;padding:clamp(34px,6vw,64px) 24px 8px;text-align:center;}
+  .eyebrow{font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:400;}
+  h1{font-family:var(--serif);font-weight:300;
+    font-size:clamp(2.5rem,8vw,4.6rem);line-height:1.02;letter-spacing:.01em;
+    margin:.28em 0 .12em;color:var(--ink);}
+  h1 em{font-style:italic;color:var(--accent);}
+  .tagline{font-family:var(--serif);font-style:italic;font-weight:300;
+    color:var(--ink-soft);font-size:clamp(1.1rem,3.2vw,1.5rem);
+    max-width:30ch;margin:0 auto;line-height:1.4;text-wrap:balance;}
+  .meta{display:flex;gap:14px 22px;flex-wrap:wrap;justify-content:center;
+    align-items:center;margin-top:22px;}
+  .count{display:inline-flex;align-items:baseline;gap:.45em;
+    font-family:var(--serif);}
+  .count b{font-size:1.7rem;font-weight:500;color:var(--accent);line-height:1;}
+  .count span{font-size:.82rem;letter-spacing:.06em;color:var(--ink-soft);
+    font-family:var(--sans);}
+  .date{font-size:.78rem;letter-spacing:.08em;color:var(--ink-soft);
+    text-transform:capitalize;}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--accent-soft);}
+  .bell{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.5);
+    color:var(--ink);font-family:var(--sans);font-size:.76rem;
+    letter-spacing:.04em;padding:8px 15px;border-radius:30px;
+    transition:.25s;backdrop-filter:blur(4px);}
+  .bell:hover{background:#fff;border-color:var(--accent-soft);color:var(--accent);}
+  .bell svg{width:14px;height:14px;}
+  .bell.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  /* ---------- garden ---------- */
+  .garden-wrap{width:100%;max-width:1040px;flex:1;
+    display:flex;align-items:flex-end;justify-content:center;
+    padding:18px 16px 0;}
+  .garden{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;
+    gap:10px 8px;width:100%;}
+  .plant{display:flex;flex-direction:column;align-items:center;
+    cursor:pointer;position:relative;}
+  .plant .stem{width:2px;border-radius:2px;
+    background:linear-gradient(to bottom,#8aa97e,#6e9068 60%,transparent);
+    margin-top:-6px;}
+  .plant .flab{font-family:var(--serif);font-size:.8rem;color:var(--ink-soft);
+    margin-top:2px;opacity:0;transition:.3s;letter-spacing:.04em;}
+  .plant:hover .flab{opacity:1;}
+  .plant.today .flab{opacity:1;color:var(--accent);font-style:italic;}
+  .plant.today::before{content:"hoy";position:absolute;top:-6px;left:50%;
+    transform:translateX(-50%);font-size:.62rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--accent);font-family:var(--sans);
+    background:rgba(255,255,255,.7);padding:2px 10px;border-radius:20px;
+    border:1px solid var(--line);z-index:5;}
+  .gerbera-stage{filter:drop-shadow(0 18px 22px rgba(150,70,60,.22));
+    transition:filter .4s;}
+  .plant:hover .gerbera-stage{filter:drop-shadow(0 22px 30px rgba(195,61,99,.34));}
+  .ground{width:min(900px,92%);height:1px;
+    background:linear-gradient(to right,transparent,var(--line),transparent);
+    margin:2px auto 0;}
+  /* ---------- footer ---------- */
+  footer{width:100%;max-width:980px;text-align:center;
+    padding:26px 24px clamp(28px,5vw,52px);}
+  .signoff{font-family:var(--serif);font-style:italic;font-size:1.15rem;
+    color:var(--ink-soft);}
+  .signoff b{color:var(--accent);font-weight:400;font-style:normal;}
+  /* ---------- modal nota ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(70,40,42,.34);
+    backdrop-filter:blur(3px);display:flex;align-items:center;
+    justify-content:center;padding:24px;opacity:0;pointer-events:none;
+    transition:.35s;z-index:40;}
+  .scrim.show{opacity:1;pointer-events:auto;}
+  .note{background:linear-gradient(#fffdfb,#fdf3ee);border:1px solid var(--line);
+    border-radius:22px;max-width:420px;width:100%;padding:34px 30px 30px;
+    text-align:center;box-shadow:0 40px 80px -30px rgba(120,50,50,.5);
+    transform:translateY(16px) scale(.96);transition:.35s;}
+  .scrim.show .note{transform:none;}
+  .note .day{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--accent);}
+  .note .frase{font-family:var(--serif);font-style:italic;font-weight:300;
+    font-size:clamp(1.4rem,4vw,1.9rem);line-height:1.35;color:var(--ink);
+    margin:16px 0 6px;text-wrap:balance;}
+  .note .mini{margin:10px auto 0;}
+  .note .close{margin-top:20px;border:none;background:none;cursor:pointer;
+    font-family:var(--sans);font-size:.76rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);}
+  .note .close:hover{color:var(--accent);}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow" id="eyebrow">jardín de —</div>
+  <h1>Una gerbera<br>para cada <em>día</em></h1>
+  <p class="tagline" id="tagline">—</p>
+  <div class="meta">
+    <span class="count"><b id="cnt">0</b><span>gerberas este mes</span></span>
+    <span class="dot"></span>
+    <span class="date" id="date">—</span>
+    <span class="dot"></span>
+    <button class="bell" id="bell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span id="bell-txt">Activar notificaciones</span>
+    </button>
+  </div>
+</header>
+
+<div class="garden-wrap">
+  <div class="garden" id="garden"></div>
+</div>
+<div class="ground"></div>
+
+<footer>
+  <p class="signoff">Sigue floreciendo. <b>Te amo&nbsp;❤</b></p>
+</footer>
+
+<div class="scrim" id="scrim">
+  <div class="note" role="dialog" aria-modal="true">
+    <div class="day" id="n-day">día</div>
+    <div class="frase" id="n-frase">—</div>
+    <div class="mini" id="n-mini"></div>
+    <button class="close" id="n-close">cerrar</button>
+  </div>
+</div>
+
+<script src="flor.js"></script>
+<script src="jardin.js"></script>
+<script>
+const I = Jardin.info();
+document.getElementById('eyebrow').textContent = 'jardín de ' + I.monthName;
+document.getElementById('cnt').textContent = I.total;
+document.getElementById('date').textContent = I.fullDate;
+document.getElementById('tagline').textContent = '«' + Jardin.fraseDe(I.day) + '»';
+
+const garden = document.getElementById('garden');
+const PALS = window.GERBERA_PALETTES;
+
+function sizesFor(){
+  const vw = Math.min(window.innerWidth, 1040);
+  const base = vw < 560 ? 94 : vw < 900 ? 108 : 118;    // flores normales
+  const today = vw < 560 ? 126 : vw < 900 ? 146 : 158;  // flor de hoy (solo un poco mayor)
+  return {base, today};
+}
+
+function build(){
+  garden.innerHTML = '';
+  const {base, today} = sizesFor();
+  for(let d=1; d<=I.total; d++){
+    const isToday = d === I.total;
+    const vary = isToday ? 1 : (0.9 + ((d*37)%18)/100);   // 0.90–1.07 variación orgánica
+    const size = Math.round((isToday ? today : base) * vary);
+    const detail = isToday ? 'hero' : (base>=108?'mid':'small');
+    const palKey = Jardin.palKeyDe(d);
+
+    const plant = makePlant({palette:PALS[palKey], size, detail,
+      tilt:isToday?32:42, spin:isToday, dur:30,
+      stemLen: isToday ? Math.round(size*0.72) : Math.round(size*0.86 + (d*7)%16),
+      leafSide: (d%2?1:-1), bend:(d%3-1)*2});
+    plant.classList.add('plant');
+    if(isToday) plant.classList.add('today');
+    plant.style.animationDelay = (0.06*d) + 's';
+    plant.dataset.day = d;
+
+    const lab = document.createElement('div');
+    lab.className='flab';
+    lab.textContent = isToday ? ('día '+d) : d;
+    lab.style.position='absolute'; lab.style.bottom='0';
+    lab.style.left='50%'; lab.style.transform='translateX(-50%)';
+    lab.style.whiteSpace='nowrap';
+    plant.appendChild(lab);
+
+    plant.addEventListener('click',()=>openNote(d, palKey));
+    garden.appendChild(plant);
+  }
+  revealStagger(garden.children);
+}
+build();
+
+// rebuild responsivo (debounce)
+let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,200);});
+
+// ---- nota modal ----
+const scrim=document.getElementById('scrim');
+function openNote(d, palKey){
+  document.getElementById('n-day').textContent = (d===I.total?'hoy · ':'') + 'día '+d;
+  document.getElementById('n-frase').textContent = '«'+Jardin.fraseDe(d)+'»';
+  const mini=document.getElementById('n-mini'); mini.innerHTML='';
+  mini.appendChild(makeGerbera({palette:PALS[palKey],size:84,detail:'small',tilt:40}));
+  scrim.classList.add('show');
+}
+document.getElementById('n-close').onclick=()=>scrim.classList.remove('show');
+scrim.addEventListener('click',e=>{if(e.target===scrim)scrim.classList.remove('show');});
+
+// ---- notificaciones ----
+const bell=document.getElementById('bell'), bellTxt=document.getElementById('bell-txt');
+function syncBell(){
+  const s=Jardin.notifState();
+  if(s==='granted'){bell.classList.add('on');bellTxt.textContent='Notificaciones activas';}
+  else if(s==='unsupported'){bell.style.display='none';}
+  else{bell.classList.remove('on');bellTxt.textContent='Activar notificaciones';}
+}
+syncBell();
+bell.onclick=async()=>{await Jardin.enableNotifs();syncBell();};
+// recordatorio diario (si ya dio permiso y es 1ª visita del día)
+setTimeout(()=>Jardin.dailyReminderIfNeeded(), 1200);
+</script>
+</body>
+</html>
